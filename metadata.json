@@ -1,0 +1,6 @@
+{
+  "name": "FoodBridge AI",
+  "description": "Waste Less. Feed More. Turn Waste Into Resources. AI-powered food waste management, surplus food rescue, and organic waste-to-resource ecosystem.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

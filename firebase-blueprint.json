@@ -1,0 +1,534 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered user account profile with role and verification metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": {
+          "type": "string",
+          "enum": ["household", "restaurant", "supermarket", "ngo", "volunteer", "recovery_partner", "admin"]
+        },
+        "organizationName": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 280 },
+        "city": { "type": "string", "maxLength": 100 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "isVerified": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "isVerified", "createdAt", "updatedAt"]
+    },
+    "HouseholdInventoryItem": {
+      "title": "HouseholdInventoryItem",
+      "description": "Smart fridge and pantry inventory entry for a household.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "purchaseDate": { "type": "string", "maxLength": 40 },
+        "expiryDate": { "type": "string", "maxLength": 40 },
+        "storageLocation": { "type": "string", "maxLength": 80 },
+        "storageConditions": { "type": "string", "maxLength": 160 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "lowStockThreshold": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "CONSUMED", "DONATED", "DISCARDED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "quantity", "unit", "status", "createdAt", "updatedAt"]
+    },
+    "LeftoverFoodItem": {
+      "title": "LeftoverFoodItem",
+      "description": "Cooked meal leftover tracked with preparation and refrigeration history.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 30 },
+        "preparedAt": { "type": "string", "maxLength": 60 },
+        "storageMethod": { "type": "string", "maxLength": 100 },
+        "refrigerationTempC": { "type": "number" },
+        "ingredients": { "type": "string", "maxLength": 300 },
+        "allergens": { "type": "string", "maxLength": 200 },
+        "humanConditionCheck": { "type": "string", "enum": ["UNCHECKED", "CHECKED_OK", "UNCERTAIN", "SPOILED"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["STORED", "REUSED", "DONATED", "DISCARDED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "quantity", "unit", "preparedAt", "storageMethod", "humanConditionCheck", "status", "createdAt", "updatedAt"]
+    },
+    "WasteRecord": {
+      "title": "WasteRecord",
+      "description": "Actual discarded or organic waste entry recorded by household or business.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorType": { "type": "string", "enum": ["household", "business"] },
+        "foodName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "quantityKg": { "type": "number" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "disposalMethod": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "estimatedValue": { "type": "number" },
+        "recordedDate": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "actorType", "foodName", "quantityKg", "category", "reason", "disposalMethod", "recordedDate", "createdAt"]
+    },
+    "DonationListing": {
+      "title": "DonationListing",
+      "description": "Surplus edible food listing offered by households, restaurants, or supermarkets.",
+      "type": "object",
+      "properties": {
+        "donorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorName": { "type": "string", "maxLength": 140 },
+        "donorRole": { "type": "string", "enum": ["household", "restaurant", "supermarket"] },
+        "foodName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "quantityKg": { "type": "number" },
+        "preparedAt": { "type": "string", "maxLength": 60 },
+        "storageConditions": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "allergens": { "type": "string", "maxLength": 200 },
+        "collectionDeadline": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "pickupAddress": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "instructions": { "type": "string", "maxLength": 500 },
+        "humanSafetyConfirmed": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["AVAILABLE", "REQUESTED", "ACCEPTED", "PICKUP_ASSIGNED", "PICKED_UP", "DELIVERED", "REJECTED", "CANCELLED", "EXPIRED"]
+        },
+        "acceptedNgoId": { "type": "string", "maxLength": 128 },
+        "acceptedNgoName": { "type": "string", "maxLength": 140 },
+        "assignedVolunteerId": { "type": "string", "maxLength": 128 },
+        "handoverCode": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donorId", "donorName", "donorRole", "foodName", "category", "quantity", "unit", "quantityKg", "storageConditions", "collectionDeadline", "pickupAddress", "humanSafetyConfirmed", "status", "createdAt", "updatedAt"]
+    },
+    "DonationRequest": {
+      "title": "DonationRequest",
+      "description": "NGO or community kitchen request for an available donation listing.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ngoId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ngoName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 400 },
+        "matchReason": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "REJECTED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "donorId", "ngoId", "ngoName", "status", "createdAt", "updatedAt"]
+    },
+    "DeliveryAssignment": {
+      "title": "DeliveryAssignment",
+      "description": "Volunteer pickup and handover task for an accepted food donation.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ngoId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "volunteerId": { "type": "string", "maxLength": 128 },
+        "volunteerName": { "type": "string", "maxLength": 120 },
+        "foodName": { "type": "string", "maxLength": 140 },
+        "quantityKg": { "type": "number" },
+        "pickupAddress": { "type": "string", "maxLength": 280 },
+        "deliveryAddress": { "type": "string", "maxLength": 280 },
+        "handoverCode": { "type": "string", "maxLength": 64 },
+        "proofNote": { "type": "string", "maxLength": 400 },
+        "beneficiariesServed": { "type": "number" },
+        "status": { "type": "string", "enum": ["OPEN", "ASSIGNED", "PICKED_UP", "DELIVERED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "donorId", "ngoId", "foodName", "quantityKg", "pickupAddress", "deliveryAddress", "handoverCode", "status", "createdAt", "updatedAt"]
+    },
+    "NgoProfile": {
+      "title": "NgoProfile",
+      "description": "Public directory profile for verified NGOs, food banks, and community kitchens.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "organizationType": { "type": "string", "enum": ["NGO", "Food Bank", "Community Kitchen"] },
+        "acceptedCategories": { "type": "array" },
+        "dailyCapacityKg": { "type": "number" },
+        "city": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "publicPhone": { "type": "string", "maxLength": 40 },
+        "publicEmail": { "type": "string", "maxLength": 160 },
+        "operatingHours": { "type": "string", "maxLength": 120 },
+        "availabilityStatus": { "type": "string", "enum": ["AVAILABLE", "LIMITED", "FULL"] },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "organizationName", "organizationType", "dailyCapacityKg", "city", "address", "verified", "createdAt", "updatedAt"]
+    },
+    "FoodBankInventoryItem": {
+      "title": "FoodBankInventoryItem",
+      "description": "Rescued food inventory tracked by an NGO or food bank and its distribution count.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingId": { "type": "string", "maxLength": 128 },
+        "foodName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "quantityKg": { "type": "number" },
+        "distributedKg": { "type": "number" },
+        "beneficiariesServed": { "type": "number" },
+        "status": { "type": "string", "enum": ["IN_STOCK", "PARTIALLY_DISTRIBUTED", "DISTRIBUTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partnerId", "foodName", "category", "quantityKg", "distributedKg", "beneficiariesServed", "status", "createdAt", "updatedAt"]
+    },
+    "VolunteerProfile": {
+      "title": "VolunteerProfile",
+      "description": "Delivery volunteer profile and availability.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "vehicleType": { "type": "string", "maxLength": 60 },
+        "city": { "type": "string", "maxLength": 100 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "available": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "vehicleType", "city", "available", "verified", "createdAt", "updatedAt"]
+    },
+    "RecoveryPartner": {
+      "title": "RecoveryPartner",
+      "description": "Verified composting, biogas, food processing, or authorized waste treatment partner.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organizationName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "partnerType": { "type": "string", "enum": ["Food Processing", "Composting", "Biogas", "Authorized Waste Treatment"] },
+        "acceptedWasteTypes": { "type": "array" },
+        "capacityKgPerDay": { "type": "number" },
+        "city": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "organizationName", "partnerType", "capacityKgPerDay", "city", "address", "verified", "createdAt", "updatedAt"]
+    },
+    "CollectionRequest": {
+      "title": "CollectionRequest",
+      "description": "Organic waste or surplus produce collection request routed to recovery partners.",
+      "type": "object",
+      "properties": {
+        "generatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "generatorName": { "type": "string", "maxLength": 140 },
+        "partnerId": { "type": "string", "maxLength": 128 },
+        "partnerName": { "type": "string", "maxLength": 160 },
+        "routeType": { "type": "string", "enum": ["PROCESSING", "COMPOSTING", "BIOGAS", "AUTHORIZED_TREATMENT"] },
+        "wasteCategory": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "quantityKg": { "type": "number" },
+        "acceptedQuantityKg": { "type": "number" },
+        "pickupAddress": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "COLLECTED", "PROCESSED", "REJECTED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["generatorId", "generatorName", "routeType", "wasteCategory", "quantityKg", "pickupAddress", "status", "createdAt", "updatedAt"]
+    },
+    "ProcessingRecord": {
+      "title": "ProcessingRecord",
+      "description": "Fresh produce hygienic processing record (puree, pulp, dehydration, preserves).",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceUserId": { "type": "string", "maxLength": 128 },
+        "collectionRequestId": { "type": "string", "maxLength": 128 },
+        "produceName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "receivedKg": { "type": "number" },
+        "processedKg": { "type": "number" },
+        "processingMethod": { "type": "string", "enum": ["Puree", "Pulp", "Dehydration", "Preserves", "Cold Juice"] },
+        "hygieneConfirmed": { "type": "boolean" },
+        "outputSummary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partnerId", "produceName", "receivedKg", "processedKg", "processingMethod", "hygieneConfirmed", "createdAt"]
+    },
+    "CompostRecord": {
+      "title": "CompostRecord",
+      "description": "Compost or biogas recovery output and distribution record.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceUserId": { "type": "string", "maxLength": 128 },
+        "collectionRequestId": { "type": "string", "maxLength": 128 },
+        "recoveryType": { "type": "string", "enum": ["COMPOST", "BIOGAS"] },
+        "inputKg": { "type": "number" },
+        "outputAmount": { "type": "number" },
+        "outputUnit": { "type": "string", "maxLength": 30 },
+        "recipientDestination": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partnerId", "recoveryType", "inputKg", "outputAmount", "outputUnit", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app notification targeted to a specific user.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "category": { "type": "string", "enum": ["DONATION", "DELIVERY", "EXPIRY", "WASTE_RECOVERY", "VERIFICATION", "SAFETY_WARNING"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "title", "message", "category", "read", "createdAt"]
+    },
+    "ImpactRecord": {
+      "title": "ImpactRecord",
+      "description": "Verified completed rescue, processing, composting, or biogas recovery record.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "activityType": { "type": "string", "enum": ["FOOD_RESCUED", "FOOD_PROCESSED", "COMPOST_PRODUCED", "BIOGAS_RECOVERED"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "quantityKg": { "type": "number" },
+        "beneficiariesServed": { "type": "number" },
+        "outputReported": { "type": "number" },
+        "isVerifiedImpact": { "type": "boolean" },
+        "recordedDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorRole", "activityType", "category", "quantityKg", "isVerifiedImpact", "recordedDate", "createdAt"]
+    },
+    "AiRecommendation": {
+      "title": "AiRecommendation",
+      "description": "Saved AI Food Waste Conversion Engine assessment for a user item.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "foodIdentification": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "estimatedQuantity": { "type": "string", "maxLength": 80 },
+        "recommendedRoute": { "type": "string", "enum": ["ROUTE_A_EDIBLE_SURPLUS", "ROUTE_B_FRESH_PROCESSING", "ROUTE_C_ORGANIC_RECOVERY", "ROUTE_D_UNSUITABLE_HOLD"] },
+        "explanation": { "type": "string", "maxLength": 1000 },
+        "safetyWarning": { "type": "string", "maxLength": 500 },
+        "confirmationStatus": { "type": "string", "enum": ["PENDING_HUMAN_REVIEW", "CONFIRMED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "foodIdentification", "category", "recommendedRoute", "explanation", "confirmationStatus", "createdAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Moderation report or safety complaint submitted by a user.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "details": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWING", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "subject", "details", "status", "createdAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration and food/waste category settings managed by admins.",
+      "type": "object",
+      "properties": {
+        "foodCategories": { "type": "array" },
+        "wasteCategories": { "type": "array" },
+        "requireOrgVerification": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["foodCategories", "wasteCategories", "requireOrgVerification", "updatedAt"]
+    },
+    "DonationVerification": {
+      "title": "DonationVerification",
+      "description": "Cryptographic QR verification record tracking Pending -> Verified -> Collected status for each food donation.",
+      "type": "object",
+      "properties": {
+        "donationId": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[A-Z0-9\\-]+$" },
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "foodName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "quantityKg": { "type": "number" },
+        "pickupAddress": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "collectionDeadline": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "qrToken": { "type": "string", "minLength": 16, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "qrSignature": { "type": "string", "minLength": 32, "maxLength": 128, "pattern": "^[a-f0-9]+$" },
+        "verificationStatus": { "type": "string", "enum": ["PENDING", "VERIFIED", "COLLECTED", "EXPIRED", "INVALIDATED"] },
+        "expiresAt": { "type": "string", "minLength": 10, "maxLength": 60 },
+        "donationDate": { "type": "string", "minLength": 8, "maxLength": 40 },
+        "assignedNgoId": { "type": "string", "maxLength": 128 },
+        "assignedNgoName": { "type": "string", "maxLength": 140 },
+        "verifiedByNgoId": { "type": "string", "maxLength": 128 },
+        "verifiedByNgoName": { "type": "string", "maxLength": 140 },
+        "verifiedAt": { "type": "string", "maxLength": 60 },
+        "collectedByNgoId": { "type": "string", "maxLength": 128 },
+        "collectedByNgoName": { "type": "string", "maxLength": 140 },
+        "collectedAt": { "type": "string", "maxLength": 60 },
+        "certificateId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donationId", "listingId", "donorId", "donorName", "foodName", "category", "quantity", "unit", "quantityKg", "pickupAddress", "collectionDeadline", "qrToken", "qrSignature", "verificationStatus", "expiresAt", "donationDate", "createdAt", "updatedAt"]
+    },
+    "DonationCertificate": {
+      "title": "DonationCertificate",
+      "description": "Digital donation certificate issued strictly after verified donation collection.",
+      "type": "object",
+      "properties": {
+        "certificateId": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[A-Z0-9\\-]+$" },
+        "donationId": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[A-Z0-9\\-]+$" },
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "ngoId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ngoName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "foodName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "quantityKg": { "type": "number" },
+        "donationDate": { "type": "string", "minLength": 8, "maxLength": 40 },
+        "collectedAt": { "type": "string", "minLength": 10, "maxLength": 60 },
+        "platformName": { "type": "string", "maxLength": 60 },
+        "verificationCode": { "type": "string", "minLength": 16, "maxLength": 128, "pattern": "^[a-zA-Z0-9]+$" },
+        "status": { "type": "string", "enum": ["ISSUED", "REVOKED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["certificateId", "donationId", "listingId", "donorId", "donorName", "ngoId", "ngoName", "foodName", "category", "quantity", "unit", "quantityKg", "donationDate", "collectedAt", "platformName", "verificationCode", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account profiles isolated by UID."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Admin role membership documents."
+    },
+    "/household_inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/HouseholdInventoryItem" },
+      "description": "Household smart fridge and pantry items."
+    },
+    "/leftover_food/{itemId}": {
+      "schema": { "$ref": "#/entities/LeftoverFoodItem" },
+      "description": "Household leftover cooked meals."
+    },
+    "/waste_records/{recordId}": {
+      "schema": { "$ref": "#/entities/WasteRecord" },
+      "description": "Recorded discarded food and waste logs."
+    },
+    "/donation_listings/{listingId}": {
+      "schema": { "$ref": "#/entities/DonationListing" },
+      "description": "Surplus food donation listings."
+    },
+    "/donation_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/DonationRequest" },
+      "description": "NGO donation requests."
+    },
+    "/delivery_assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/DeliveryAssignment" },
+      "description": "Volunteer delivery assignments."
+    },
+    "/ngo_profiles/{ngoId}": {
+      "schema": { "$ref": "#/entities/NgoProfile" },
+      "description": "Verified NGOs, food banks, and community kitchens."
+    },
+    "/food_bank_inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/FoodBankInventoryItem" },
+      "description": "NGO and food bank rescued stock and distributions."
+    },
+    "/volunteers/{volunteerId}": {
+      "schema": { "$ref": "#/entities/VolunteerProfile" },
+      "description": "Delivery volunteer profiles."
+    },
+    "/recovery_partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/RecoveryPartner" },
+      "description": "Composting, biogas, and food processing partners."
+    },
+    "/collection_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/CollectionRequest" },
+      "description": "Organic waste and produce processing collection requests."
+    },
+    "/processing_records/{recordId}": {
+      "schema": { "$ref": "#/entities/ProcessingRecord" },
+      "description": "Fresh produce processing records."
+    },
+    "/compost_records/{recordId}": {
+      "schema": { "$ref": "#/entities/CompostRecord" },
+      "description": "Compost and biogas output records."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User notifications."
+    },
+    "/impact_records/{recordId}": {
+      "schema": { "$ref": "#/entities/ImpactRecord" },
+      "description": "Verified environmental and food rescue impact records."
+    },
+    "/ai_recommendations/{recId}": {
+      "schema": { "$ref": "#/entities/AiRecommendation" },
+      "description": "Saved AI Food Waste Conversion Engine recommendations."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Moderation reports and safety complaints."
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Platform configuration and categories."
+    },
+    "/donation_verifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/DonationVerification" },
+      "description": "QR donation verification tokens and status lifecycle records."
+    },
+    "/donation_certificates/{certificateId}": {
+      "schema": { "$ref": "#/entities/DonationCertificate" },
+      "description": "Issued digital donation certificates for verified collected donations."
+    }
+  }
+}
